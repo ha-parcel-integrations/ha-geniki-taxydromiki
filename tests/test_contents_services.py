@@ -1,11 +1,16 @@
 """Tests for the contents action, the track_parcel field and the store lifecycle."""
 
+from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.geniki_taxydromiki.const import (
     CONF_PARCELS,
@@ -17,6 +22,7 @@ from custom_components.geniki_taxydromiki.coordinator import (
     GenikiTaxydromikiCoordinator,
 )
 from custom_components.geniki_taxydromiki.parcels import normalize_parcel
+from custom_components.geniki_taxydromiki.services import async_setup_services
 
 from .payloads import ACTIVE_CODE, active_sample, delivered_sample
 
@@ -267,6 +273,38 @@ async def test_untrack_parcel_drops_the_contents(hass):
 
     assert _stored(entry, ACTIVE_CODE) is None
     assert entry.options[CONF_PARCELS] == []
+
+
+async def test_untrack_while_not_loaded_forgets_the_contents(hass, hass_storage):
+    entry = await _setup(hass, [ACTIVE_CODE])
+    await _call(
+        hass,
+        "update_contents",
+        {CONF_TRACKING_CODE: ACTIVE_CODE, "contents": "Running shoes"},
+    )
+    store = entry.runtime_data.coordinator.contents_store
+    await store._store.async_save(store._data_to_save())
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    # Unloading the only entry drops the services; a retrying entry keeps them.
+    async_setup_services(hass)
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+
+    await _call(hass, "untrack_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE})
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+    await hass.async_block_till_done()
+
+    assert entry.options[CONF_PARCELS] == []
+    assert hass_storage[STORE_KEY % entry.entry_id]["data"] == {"by_code": {}}
+
+    entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    with patch(
+        f"{CLIENT}.async_get_parcel", new=AsyncMock(return_value=active_sample())
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    await _call(hass, "track_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE})
+
+    assert _contents(entry, ACTIVE_CODE) is None
 
 
 async def test_reapply_contents_covers_delivered_parcels(hass):
