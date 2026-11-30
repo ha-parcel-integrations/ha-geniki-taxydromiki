@@ -75,6 +75,15 @@ def _status(*codes: str) -> ParcelStatus:
         ("C_S2", ParcelStatus.DELIVERED),
         ("C_EA_DP", ParcelStatus.PROBLEM),
         ("C_EA_KS", ParcelStatus.PROBLEM),
+        ("C_EA_AG", ParcelStatus.PROBLEM),
+        ("C_EA_AK", ParcelStatus.PROBLEM),
+        ("C_EA_AP", ParcelStatus.PROBLEM),
+        ("C_EA_AS", ParcelStatus.PROBLEM),
+        ("C_EA_DA", ParcelStatus.PROBLEM),
+        ("C_EA_DD", ParcelStatus.PROBLEM),
+        ("C_EA_EP", ParcelStatus.PROBLEM),
+        ("C_EA_LA", ParcelStatus.PROBLEM),
+        ("C_EA_LD", ParcelStatus.PROBLEM),
     ],
 )
 def test_map_parcel_status_known(code, expected):

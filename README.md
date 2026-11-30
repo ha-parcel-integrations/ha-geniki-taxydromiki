@@ -134,7 +134,7 @@ The `status` field is the carrier-agnostic enum shared by the whole integration 
 | `in_transit` | In the carrier's network, including depot and service point scans |
 | `out_for_delivery` | With the courier today |
 | `delivered` | Delivered |
-| `problem` | A delivery attempt failed or was rescheduled; the status follows the next scan |
+| `problem` | Geniki Taxydromiki reports an error, such as a failed or rescheduled delivery attempt; the status follows the next scan |
 | `unknown` | Not yet scanned, or a status we have not mapped yet |
 
 No separate pickup-point state is known for Geniki Taxydromiki yet, so a parcel waiting at a service point shows as `in_transit`, or as `problem` after a rescheduled delivery attempt there. Status codes the integration does not know are logged once as a warning and reported as `unknown`, falling back to the latest scan it does know.

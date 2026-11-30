@@ -63,8 +63,18 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "C_W2": ParcelStatus.DELIVERED,
     "C_P1": ParcelStatus.DELIVERED,
     "C_S2": ParcelStatus.DELIVERED,
+    # The carrier's own tracking page flags every C_EA_ code below as an error.
+    "C_EA_AG": ParcelStatus.PROBLEM,
+    "C_EA_AK": ParcelStatus.PROBLEM,
+    "C_EA_AP": ParcelStatus.PROBLEM,
+    "C_EA_AS": ParcelStatus.PROBLEM,
+    "C_EA_DA": ParcelStatus.PROBLEM,
+    "C_EA_DD": ParcelStatus.PROBLEM,
     "C_EA_DP": ParcelStatus.PROBLEM,
+    "C_EA_EP": ParcelStatus.PROBLEM,
     "C_EA_KS": ParcelStatus.PROBLEM,
+    "C_EA_LA": ParcelStatus.PROBLEM,
+    "C_EA_LD": ParcelStatus.PROBLEM,
 }
 
 # Cancellation code -> the scan it retracts. The carrier's own page hides the
